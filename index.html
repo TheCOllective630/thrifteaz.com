@@ -47,6 +47,10 @@
     .waitlist-form input[type="email"]:focus { outline: none; border-color: #f0c97a; background: rgba(255, 255, 255, 0.1); }
     .waitlist-form button { padding: 0.85rem 1.5rem; border-radius: 12px; border: none; background: #f0c97a; color: #2d0a13; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; transition: transform 0.15s, background 0.15s; }
     .waitlist-form button:hover { background: #f5d28a; transform: translateY(-1px); }
+    /* Honeypot: off-screen rather than display:none — some bots skip
+       display:none fields. aria-hidden + tabindex=-1 keep it away from
+       screen readers and keyboard tabbing so real users never fill it. */
+    .hp-field { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
     section { margin-bottom: 4rem; }
     .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #f0c97a; margin-bottom: 0.75rem; }
@@ -127,6 +131,7 @@
       <div class="waitlist-sub">Get on the list — first 500 signups get 60 days of Pro free + 50% off year one.</div>
       <form class="waitlist-form" action="https://submit-form.com/d3kotQiOZ" method="POST">
         <input type="email" name="email" placeholder="your@email.com" required>
+        <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="_redirect" value="https://thrifteaz.com/#thanks">
         <button type="submit">Get notified →</button>
       </form>
@@ -270,6 +275,7 @@
       <p>60 days of Pro free + 50% off year one. First 500 signups only.</p>
       <form class="waitlist-form" action="https://submit-form.com/d3kotQiOZ" method="POST">
         <input type="email" name="email" placeholder="your@email.com" required>
+        <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="_redirect" value="https://thrifteaz.com/#thanks">
         <button type="submit">Get on the list →</button>
       </form>
@@ -284,5 +290,18 @@
     <footer>© 2026 THRIFTEAZ LLC · Utah, USA</footer>
 
   </main>
+
+  <script>
+    // Honeypot guard. Bots fill every field they find, including the
+    // off-screen _gotcha input; humans never see it. If it has a value,
+    // silently drop the submit. Deliberately fails OPEN — if this script
+    // never runs, real signups still submit normally.
+    document.querySelectorAll('.waitlist-form').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        var hp = form.querySelector('.hp-field');
+        if (hp && hp.value !== '') e.preventDefault();
+      });
+    });
+  </script>
 </body>
 </html>
