@@ -292,6 +292,27 @@
   </main>
 
   <script>
+    // Recovery-link forwarder. Supabase appends the recovery token to
+    // whatever URL it redirects to, and any app build that calls
+    // resetPasswordForEmail WITHOUT an explicit redirectTo falls back to the
+    // project's Site URL — i.e. here. Every build shipped before 2026-12-11
+    // does exactly that, so without this, those users land on the marketing
+    // page with a valid token and no way to use it. Forward them, token
+    // intact, to the page that can actually consume it.
+    (function () {
+      try {
+        var hash   = window.location.hash || '';
+        var search = window.location.search || '';
+        var isRecovery =
+          hash.indexOf('type=recovery') !== -1 ||
+          search.indexOf('type=recovery') !== -1 ||
+          /[?&]code=/.test(search);
+        if (isRecovery && window.location.pathname.indexOf('reset-password') === -1) {
+          window.location.replace('/reset-password.html' + search + hash);
+        }
+      } catch (e) { /* leave the page as-is rather than trapping anyone */ }
+    })();
+
     // Honeypot guard. Bots fill every field they find, including the
     // off-screen _gotcha input; humans never see it. If it has a value,
     // silently drop the submit. Deliberately fails OPEN — if this script
